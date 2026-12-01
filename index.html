@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b32">
+<title>Questionário Bíblico Interativo</title>
+<style>
+:root{--green:#173b32;--green2:#245747;--gold:#d6a84f;--paper:#fbfaf6;--ink:#202923;--muted:#68736c;--line:#dfe5df;--red:#a83232;--ok:#1d7048}
+*{box-sizing:border-box}body{margin:0;background:#f0f3ef;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--green),#28624d);color:white;padding:28px 18px;text-align:center}
+header .church{font-size:.92rem;letter-spacing:.12em;text-transform:uppercase;color:#e9d7a8}
+header h1{margin:8px 0 4px;font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.15}
+header p{margin:0;color:#e5eee8}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+button,.button{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:650;cursor:pointer;font-size:.95rem}
+button:hover,.button:hover{filter:brightness(1.12)}button.secondary{background:#e9eee9;color:var(--green)}button.danger{background:#9d3434}button.gold{background:var(--gold);color:#2d2618}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1050px;margin:22px auto;padding:0 14px 50px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);box-shadow:0 5px 20px #173b320b;margin-bottom:18px}
+h2{color:var(--green);margin:0 0 14px;font-size:1.35rem}h3{margin:0 0 10px;color:var(--green)}
+label{display:block;font-weight:650;margin:12px 0 5px}
+input[type=text],input[type=url],textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5cc;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}
+small,.muted{color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab.active{background:var(--gold);color:#2d2618}
+.hidden{display:none!important}
+.question{padding:16px 0;border-bottom:1px solid var(--line)}
+.question:last-child{border-bottom:0}
+.option{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.option:has(input:checked){border-color:var(--green2);background:#eff6f1}
+.option input{margin-top:5px;accent-color:var(--green)}
+.progress{height:9px;background:#e7ece7;border-radius:99px;overflow:hidden;margin:14px 0}
+.progress span{display:block;height:100%;background:var(--gold);width:0}
+.feedback{padding:12px;border-radius:10px;margin:10px 0}
+.correct{background:#e9f5ed;border-left:4px solid var(--ok)}
+.incorrect{background:#fff0ef;border-left:4px solid var(--red)}
+.q-card{border:1px solid var(--line);border-radius:13px;padding:16px;margin:14px 0}
+.q-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.q-head strong{color:var(--green)}
+.badge{font-size:.8rem;border-radius:99px;padding:4px 9px;background:#eef2ee;color:var(--green)}
+.editor-option{display:grid;grid-template-columns:28px 1fr 42px;gap:8px;align-items:center;margin:8px 0}
+.editor-option input[type=radio]{width:18px;height:18px;accent-color:var(--green)}
+.editor-option button{padding:8px;background:#f7eaea;color:#9d3434}
+.score{font-size:clamp(2.3rem,8vw,4rem);font-weight:800;color:var(--green);line-height:1}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:.88rem}
+.notice{background:#fff8e8;border:1px solid #f0dfb7;padding:12px;border-radius:10px;color:#5d4b25}
+@media(max-width:650px){.row{grid-template-columns:1fr}nav{position:static}button{flex:1 1 auto}}
+@media print{
+ body{background:white}header{background:white!important;color:#111;padding:8px;border-bottom:2px solid #333}
+ header .church,header p{color:#333}nav,.no-print,footer{display:none!important}main{max-width:none;margin:0;padding:0}
+ .panel{box-shadow:none;border:0;padding:8px;margin:0}.q-card{break-inside:avoid}
+ .print-only{display:block!important}body.print-questions .answer-key,body.print-key .student-only,body.print-result .editor-only{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="church" id="churchHeader">ESCOLA BÍBLICA DOMINICAL</div>
+ <h1 id="titleHeader">Questionário Bíblico</h1>
+ <p id="subtitleHeader">Aprender a Palavra, crescer na fé</p>
+</header>
+<nav class="no-print">
+ <button class="tab active" data-view="student">Responder questionário</button>
+ <button class="tab secondary" data-view="editor">Editar / criar perguntas</button>
+ <button class="tab secondary" data-view="settings">Configurações</button>
+</nav>
+<main>
+<section id="studentView">
+ <div class="panel">
+  <h2>Identificação do aluno</h2>
+  <div class="row">
+   <div><label for="studentName">Seu nome</label><input id="studentName" type="text" placeholder="Digite seu nome"></div>
+   <div><label for="studentClass">Classe / congregação (opcional)</label><input id="studentClass" type="text" placeholder="Ex.: Classe de adultos"></div>
+  </div>
+  <p class="muted" id="quizMeta"></p>
+ </div>
+ <div class="panel">
+  <div class="q-head"><h2>Questionário</h2><span class="badge" id="countBadge"></span></div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <div id="studentQuestions"></div>
+  <div class="actions no-print"><button id="finishBtn">Concluir e corrigir</button><button class="secondary" id="resetStudentBtn">Limpar respostas</button></div>
+  <div id="resultArea" class="hidden"></div>
+ </div>
+</section>
+
+<section id="editorView" class="hidden editor-only">
+ <div class="panel">
+  <h2>Editor do questionário</h2>
+  <p class="muted">Crie quantas perguntas desejar. Marque o círculo da alternativa correta. As alterações ficam salvas neste navegador quando você clicar em “Salvar alterações”.</p>
+  <div class="actions">
+   <button id="addQuestionBtn">+ Adicionar pergunta</button>
+   <button class="gold" id="saveBtn">Salvar alterações</button>
+   <button class="secondary" id="exportJsonBtn">Exportar questionário (.json)</button>
+   <label class="button secondary" style="display:inline-flex;align-items:center;margin:0">Importar questionário (.json)<input id="importJson" type="file" accept="application/json" hidden></label>
+  </div>
+  <div id="editorQuestions"></div>
+  <div class="actions"><button id="saveBottomBtn">Salvar alterações</button></div>
+ </div>
+ <div class="panel">
+  <h2>Imprimir / salvar em PDF</h2>
+  <p>Use a opção de impressão do navegador e escolha “Salvar como PDF”.</p>
+  <div class="actions">
+   <button class="secondary" id="printQuestions">Questionário sem respostas</button>
+   <button class="secondary" id="printKey">Gabarito do professor</button>
+  </div>
+ </div>
+</section>
+
+<section id="settingsView" class="hidden editor-only">
+ <div class="panel">
+  <h2>Identidade da igreja e da aula</h2>
+  <label for="churchName">Nome da igreja</label><input id="churchName" type="text" placeholder="Ex.: Igreja Assembleia de Deus">
+  <label for="quizTitle">Título do questionário / lição</label><input id="quizTitle" type="text">
+  <label for="quizSubtitle">Subtítulo</label><input id="quizSubtitle" type="text">
+  <label for="teacherName">Professor(a) (opcional)</label><input id="teacherName" type="text" placeholder="Nome do professor">
+  <div class="actions"><button id="saveSettingsBtn">Salvar configurações</button><button class="secondary" id="printSettings">Imprimir identificação</button></div>
+ </div>
+ <div class="panel">
+  <h2>Backup e restauração</h2>
+  <p>Exporte o arquivo JSON para guardar uma cópia do seu questionário. Você poderá importar esse arquivo em outro computador ou navegador.</p>
+  <div class="actions"><button id="backupBtn">Baixar backup completo (.json)</button><button class="danger" id="restoreDefaultBtn">Restaurar perguntas de exemplo</button></div>
+  <p class="notice">Importante: este site é estático. As alterações ficam no navegador em que foram feitas. Para compartilhar a mesma versão editada com outras pessoas, exporte o JSON e importe no outro aparelho, ou edite o arquivo do site e publique novamente no GitHub.</p>
+ </div>
+</section>
+</main>
+<footer>Questionário Bíblico Interativo · Arquivo independente · Pode ser personalizado</footer>
+<script>
+const starter = {
+ settings:{church:"ESCOLA BÍBLICA DOMINICAL",title:"Lição 7 — Maldições e Bênçãos da Aliança",subtitle:"Questionário de estudo bíblico",teacher:""},
+ questions:[
+ {text:"Onde Israel estava quando Moisés apresentou as bênçãos e maldições de Deuteronômio 28?",options:["No Egito","Nas campinas de Moabe","Em Jerusalém"],correct:1,reference:"Deuteronômio 1:5; 29:1",explanation:"Moisés transmitiu as palavras da aliança nas campinas de Moabe, antes da entrada de Israel na Terra Prometida."},
+ {text:"Qual palavra hebraica está associada a ouvir atentamente e obedecer?",options:["Shamá","Berit","Shalom"],correct:0,reference:"Deuteronômio 28:1",explanation:"A expressão hebraica ligada a ouvir atentamente envolve dar ouvidos e responder com obediência."},
+ {text:"Quais montes estão ligados à proclamação das bênçãos e maldições?",options:["Sinai e Nebo","Carmelo e Sião","Gerizim e Ebal"],correct:2,reference:"Deuteronômio 11:29; Josué 8:33-35",explanation:"Gerizim foi associado à bênção e Ebal à maldição, numa cerimônia de renovação da aliança."},
+ {text:"A prosperidade material é garantia de que uma pessoa está sendo fiel a Deus?",options:["Sim, sempre","Não. A Bíblia mostra servos fiéis que também enfrentaram sofrimento","Sim, quando a pessoa oferta"],correct:1,reference:"Jó 1:1-22; João 16:33",explanation:"A fidelidade a Deus não é uma promessa de ausência de sofrimento ou de riqueza material."},
+ {text:"Quem é o mediador da Nova Aliança?",options:["Moisés","Abraão","Jesus Cristo"],correct:2,reference:"Hebreus 8:6; 9:15",explanation:"Jesus é apresentado no Novo Testamento como mediador de uma aliança superior."},
+ {text:"O que Gálatas 3:13 ensina?",options:["Que o cristão nunca terá problemas","Que Cristo nos resgatou da maldição da Lei","Que a obediência deixou de ser importante"],correct:1,reference:"Gálatas 3:13-14",explanation:"Paulo ensina que Cristo nos resgatou da maldição da Lei, fazendo-se maldição por nós."}
+ ]};
+let data = load();
+let answers = {};
+let finished = false;
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let x=JSON.parse(localStorage.getItem("quizBiblicoData"));if(x&&Array.isArray(x.questions)&&x.settings)return x}catch(e){}return clone(starter)}
+function save(){localStorage.setItem("quizBiblicoData",JSON.stringify(data))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function download(name,content,type){let blob=new Blob([content],{type}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function syncHeader(){document.getElementById("churchHeader").textContent=data.settings.church||"Escola Bíblica Dominical";document.getElementById("titleHeader").textContent=data.settings.title||"Questionário Bíblico";document.getElementById("subtitleHeader").textContent=data.settings.subtitle||"";document.getElementById("quizMeta").textContent=`${data.questions.length} pergunta(s)${data.settings.teacher?" · Professor(a): "+data.settings.teacher:""}`;document.getElementById("countBadge").textContent=`${data.questions.length} questões`}
+function showView(view){["student","editor","settings"].forEach(v=>document.getElementById(v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".tab").forEach(b=>{b.classList.toggle("active",b.dataset.view===view);b.classList.toggle("secondary",b.dataset.view!==view)});if(view==="editor")renderEditor();if(view==="settings")fillSettings()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function renderStudent(){syncHeader();let root=document.getElementById("studentQuestions");root.innerHTML="";data.questions.forEach((q,i)=>{let d=document.createElement("div");d.className="question";d.innerHTML=`<h3>${i+1}. ${esc(q.text)}</h3>${q.options.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" ${answers[i]===j?"checked":""} ${finished?"disabled":""}><span><b>${String.fromCharCode(65+j)})</b> ${esc(o)}</span></label>`).join("")}`;root.appendChild(d);d.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{answers[i]=Number(inp.value);updateProgress()}));if(finished){let chosen=answers[i],ok=chosen===q.correct;let fb=document.createElement("div");fb.className="feedback "+(ok?"correct":"incorrect");fb.innerHTML=`<b>${ok?"Você acertou!":"Você errou."}</b> ${chosen===undefined?"Você não respondeu esta questão.":`Sua resposta: ${esc(q.options[chosen]??"")}.`}<br><b>Resposta correta:</b> ${esc(q.options[q.correct]??"")}<br><b>Referência bíblica:</b> ${esc(q.reference||"Não informada")}<br>${esc(q.explanation||"")}`;d.appendChild(fb)}});document.getElementById("finishBtn").disabled=finished;document.getElementById("resultArea").classList.toggle("hidden",!finished);if(finished)renderResult()}
+function updateProgress(){let n=Object.keys(answers).length;document.getElementById("progressBar").style.width=(data.questions.length?n/data.questions.length*100:0)+"%"}
+function renderResult(){let correct=data.questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),total=data.questions.length,pct=total?Math.round(correct/total*100):0,name=document.getElementById("studentName").value.trim()||"Aluno(a)",cls=document.getElementById("studentClass").value.trim();let r=document.getElementById("resultArea");r.innerHTML=`<div class="panel" style="background:#f8faf7;margin-top:18px"><h2>Resultado de ${esc(name)}</h2><div class="score">${pct}%</div><p><b>${correct} acerto(s)</b> de ${total} questão(ões) · ${total-correct} erro(s) ou sem resposta</p><p>${esc(data.settings.church)}${cls?" · "+esc(cls):""}</p><div class="actions no-print"><button id="shareBtn">Compartilhar resultado</button><button class="secondary" id="printResultBtn">Salvar resultado em PDF</button><button class="secondary" id="againBtn">Refazer questionário</button></div></div>`;document.getElementById("shareBtn").onclick=shareResult;document.getElementById("printResultBtn").onclick=()=>{document.body.classList.add("print-result");window.print();document.body.classList.remove("print-result")};document.getElementById("againBtn").onclick=resetStudent}
+function resultText(){let name=document.getElementById("studentName").value.trim()||"Aluno(a)",correct=data.questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),total=data.questions.length,pct=total?Math.round(correct/total*100):0;let lines=[`📖 ${data.settings.church}`,data.settings.title,`Aluno(a): ${name}`,`Resultado: ${correct}/${total} acertos (${pct}%)`,`Erros ou não respondidas: ${total-correct}`, ""];data.questions.forEach((q,i)=>{let ok=answers[i]===q.correct;lines.push(`${ok?"✅":"❌"} Questão ${i+1}: ${ok?"Correta":"Incorreta"}`,`Resposta correta: ${String.fromCharCode(65+q.correct)}) ${q.options[q.correct]}`,`Referência: ${q.reference||"—"}`)});return lines.join("\\n")}
+async function shareResult(){let t=resultText();if(navigator.share){try{await navigator.share({title:"Meu resultado — "+data.settings.title,text:t});return}catch(e){}}try{await navigator.clipboard.writeText(t);alert("Resultado copiado! Agora é só colar no WhatsApp.")}catch(e){prompt("Copie o resultado abaixo:",t)}}
+function resetStudent(){answers={};finished=false;document.getElementById("resultArea").classList.add("hidden");renderStudent();updateProgress()}
+document.getElementById("finishBtn").onclick=()=>{if(!data.questions.length){alert("Adicione perguntas primeiro.");return}finished=true;renderStudent();updateProgress();document.getElementById("resultArea").scrollIntoView({behavior:"smooth",block:"start"})};
+document.getElementById("resetStudentBtn").onclick=resetStudent;
+
+function renderEditor(){let root=document.getElementById("editorQuestions");root.innerHTML="";data.questions.forEach((q,i)=>{let card=document.createElement("div");card.className="q-card";card.innerHTML=`<div class="q-head"><strong>Questão ${i+1}</strong><button class="danger deleteQ">Excluir</button></div><label>Enunciado da pergunta</label><textarea class="qtext">${esc(q.text)}</textarea><label>Alternativas — marque o círculo da resposta correta</label><div class="options"></div><div class="actions"><button class="secondary addOption">+ Alternativa</button><button class="secondary upQ">↑ Subir</button><button class="secondary downQ">↓ Descer</button></div><label>Referência bíblica</label><input class="qref" type="text" value="${esc(q.reference)}" placeholder="Ex.: Deuteronômio 28:1-14"><label>Explicação / comentário para a correção</label><textarea class="qexp">${esc(q.explanation)}</textarea>`;root.appendChild(card);let optRoot=card.querySelector(".options");function drawOptions(){optRoot.innerHTML="";q.options.forEach((o,j)=>{let line=document.createElement("div");line.className="editor-option";line.innerHTML=`<input type="radio" name="correct${i}" ${q.correct===j?"checked":""} aria-label="Marcar correta"><input type="text" value="${esc(o)}" aria-label="Texto da alternativa"><button type="button" title="Remover alternativa">×</button>`;optRoot.appendChild(line);line.querySelector('input[type=radio]').onchange=()=>q.correct=j;line.querySelector('input[type=text]').oninput=e=>q.options[j]=e.target.value;line.querySelector("button").onclick=()=>{if(q.options.length<=2){alert("Mantenha pelo menos duas alternativas.");return}q.options.splice(j,1);if(q.correct===j)q.correct=0;else if(q.correct>j)q.correct--;drawOptions()}})}drawOptions();card.querySelector(".qtext").oninput=e=>q.text=e.target.value;card.querySelector(".qref").oninput=e=>q.reference=e.target.value;card.querySelector(".qexp").oninput=e=>q.explanation=e.target.value;card.querySelector(".addOption").onclick=()=>{q.options.push("Nova alternativa");drawOptions()};card.querySelector(".deleteQ").onclick=()=>{if(confirm("Excluir esta pergunta?")){data.questions.splice(i,1);renderEditor()}};card.querySelector(".upQ").onclick=()=>{if(i>0){[data.questions[i-1],data.questions[i]]=[data.questions[i],data.questions[i-1]];renderEditor()}};card.querySelector(".downQ").onclick=()=>{if(i<data.questions.length-1){[data.questions[i+1],data.questions[i]]=[data.questions[i],data.questions[i+1]];renderEditor()}}})}
+function saveAll(){save();syncHeader();alert("Alterações salvas neste navegador.");}
+document.getElementById("addQuestionBtn").onclick=()=>{data.questions.push({text:"Nova pergunta",options:["Alternativa A","Alternativa B","Alternativa C"],correct:0,reference:"",explanation:""});renderEditor();document.getElementById("editorQuestions").lastElementChild.scrollIntoView({behavior:"smooth"})};
+document.getElementById("saveBtn").onclick=saveAll;document.getElementById("saveBottomBtn").onclick=saveAll;
+function fillSettings(){churchName.value=data.settings.church;quizTitle.value=data.settings.title;quizSubtitle.value=data.settings.subtitle;teacherName.value=data.settings.teacher}
+document.getElementById("saveSettingsBtn").onclick=()=>{data.settings={church:churchName.value.trim(),title:quizTitle.value.trim(),subtitle:quizSubtitle.value.trim(),teacher:teacherName.value.trim()};save();syncHeader();alert("Identificação atualizada.")};
+function exportJson(){download("questionario-biblico.json",JSON.stringify(data,null,2),"application/json")}
+document.getElementById("exportJsonBtn").onclick=exportJson;document.getElementById("backupBtn").onclick=exportJson;
+document.getElementById("importJson").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=JSON.parse(await f.text());if(!parsed.settings||!Array.isArray(parsed.questions))throw Error();data=parsed;save();renderEditor();syncHeader();alert("Questionário importado com sucesso.")}catch(err){alert("Arquivo inválido. Selecione um backup JSON deste site.")}e.target.value=""};
+document.getElementById("restoreDefaultBtn").onclick=()=>{if(confirm("Isso substituirá o questionário atual pelas seis perguntas originais. Continuar?")){data=clone(starter);save();fillSettings();renderEditor();syncHeader();alert("Perguntas de exemplo restauradas.")}};
+document.getElementById("printQuestions").onclick=()=>{document.body.classList.add("print-questions");window.print();document.body.classList.remove("print-questions")};
+document.getElementById("printKey").onclick=()=>{let win=window.open("","_blank");if(!win){alert("Permita pop-ups para imprimir o gabarito.");return}let body=`<h1>${esc(data.settings.church)}</h1><h2>${esc(data.settings.title)} — Gabarito do professor</h2>`+data.questions.map((q,i)=>`<article style="margin:18px 0;break-inside:avoid"><b>${i+1}. ${esc(q.text)}</b><p><b>Resposta:</b> ${String.fromCharCode(65+q.correct)}) ${esc(q.options[q.correct])}</p><p><b>Referência:</b> ${esc(q.reference||"Não informada")}</p><p>${esc(q.explanation||"")}</p></article>`).join("");win.document.write(`<html><head><meta charset="utf-8"><title>Gabarito</title><style>body{font:16px Arial;max-width:800px;margin:35px auto;line-height:1.5}h1,h2{color:#173b32}@media print{body{margin:15mm}}</style></head><body>${body}<script>window.onload=()=>window.print()<\\/script></body></html>`);win.document.close()};
+document.getElementById("printSettings").onclick=()=>window.print();
+syncHeader();renderStudent();updateProgress();
+</script>
+</body></html>
